@@ -1,29 +1,29 @@
 """Data coordinator: re-resolves the address, then fetches the group's schedule."""
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
-import logging
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
 from .api import YasnoApi, YasnoError
 from .const import (
-    CONF_FORECAST,
-    DEFAULT_FORECAST,
     CONF_DSO_ID,
+    CONF_FORECAST,
     CONF_HOUSE_ID,
     CONF_HOUSE_NAME,
     CONF_REGION_ID,
     CONF_SCAN_HOURS,
     CONF_STREET_ID,
     CONF_STREET_NAME,
+    DEFAULT_FORECAST,
     DEFAULT_SCAN_HOURS,
     DOMAIN,
     OUTAGE_SLOT,

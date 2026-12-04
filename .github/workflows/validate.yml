@@ -8,7 +8,7 @@ jobs:
   hassfest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: home-assistant/actions/hassfest@master
   hacs:
     runs-on: ubuntu-latest
@@ -19,9 +19,9 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: pipx run ruff check custom_components
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - run: pipx run ruff==0.17.6 check custom_components
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: node --check custom_components/outage_schedule/frontend/outage-schedule-card.js

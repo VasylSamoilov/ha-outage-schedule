@@ -5,7 +5,14 @@ from typing import Any
 
 import aiohttp
 
-from .const import GROUP_URL, HOUSES_URL, PLANNED_URL, PROBABLE_URL, REGIONS_URL, STREETS_URL
+from .const import (
+    GROUP_URL,
+    HOUSES_URL,
+    PLANNED_URL,
+    PROBABLE_URL,
+    REGIONS_URL,
+    STREETS_URL,
+)
 
 
 class YasnoError(Exception):
