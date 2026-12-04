@@ -46,8 +46,9 @@ class Day:
 @dataclass
 class ScheduleData:
     group: str
-    today: Day | None
-    tomorrow: Day | None
+    # the days as Yasno labelled them at fetch time; use .today / .tomorrow,
+    # which follow the real date, so the days roll over at midnight without a fetch
+    fetched_days: list[Day]
     intervals: list[tuple[datetime, datetime]]  # merged, across midnight
     updated_on: datetime | None
     fetched_at: datetime
@@ -55,6 +56,22 @@ class ScheduleData:
     # weekly forecast for the group: weekday (0 = Monday) -> [(start_min, end_min)]
     probable_weekly: dict[int, list[tuple[int, int]]] = field(default_factory=dict)
     probable_fetched_at: datetime | None = None
+
+    def _day(self, offset: int) -> Day | None:
+        want = dt_util.now(UA_TZ).date() + timedelta(days=offset)
+        return next((d for d in self.fetched_days if d.day == want), None)
+
+    @property
+    def today(self) -> Day | None:
+        return self._day(0)
+
+    @property
+    def tomorrow(self) -> Day | None:
+        """Tomorrow; until Yasno lists it (e.g. just after midnight), "waiting"."""
+        day = self._day(1)
+        if day is None and self.today is not None:
+            return Day(self.today.day + timedelta(days=1), "waiting")
+        return day
 
     def probable(self, days: int = PROBABLE_DAYS) -> list[tuple[datetime, datetime]]:
         """Forecast outages from the start of today (Kyiv) for `days` days, merged."""
@@ -138,8 +155,16 @@ class OutageCoordinator(DataUpdateCoordinator[ScheduleData]):
             if self.data is not None:
                 self.async_update_listeners()
 
+        @callback
+        def _after_midnight(_now: datetime) -> None:
+            # Yasno moves "tomorrow" to "today" around midnight; fetch it then
+            self.hass.async_create_task(self.async_request_refresh())
+
         self.config_entry.async_on_unload(
             async_track_time_change(self.hass, _tick, second=0)
+        )
+        self.config_entry.async_on_unload(
+            async_track_time_change(self.hass, _after_midnight, hour=0, minute=5, second=30)
         )
 
     def _issue(self, active: bool) -> None:
@@ -213,8 +238,7 @@ class OutageCoordinator(DataUpdateCoordinator[ScheduleData]):
         upd = g.get("updatedOn")
         return ScheduleData(
             group=group,
-            today=today,
-            tomorrow=tomorrow,
+            fetched_days=[day for day in (today, tomorrow) if day],
             intervals=iv,
             updated_on=dt_util.parse_datetime(upd) if upd else None,
             fetched_at=dt_util.utcnow(),
