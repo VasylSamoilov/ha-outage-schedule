@@ -1,6 +1,7 @@
 {
   "domain": "outage_schedule",
   "name": "Outage Schedule (Yasno / DTEK)",
+  "categories": ["local_services"],
   "codeowners": ["@VasylSamoilov"],
   "config_flow": true,
   "dependencies": [
