@@ -1,0 +1,150 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Region",
+        "description": "Choose your city and grid operator.",
+        "data": {
+          "region": "Region / operator"
+        }
+      },
+      "street": {
+        "title": "Street",
+        "description": "Type part of the CURRENT street name in Ukrainian, without “вул.” (e.g. Хрещатик). Latin letters and old (renamed) street names are not found.",
+        "data": {
+          "street_query": "Street search"
+        }
+      },
+      "street_pick": {
+        "title": "Pick street",
+        "data": {
+          "street": "Street"
+        },
+        "description": "Found {count} streets: {matches}. Pick yours below."
+      },
+      "house": {
+        "title": "House",
+        "description": "Street found: {street}. Type the house number (e.g. 1 or 10Б).",
+        "data": {
+          "house_query": "House search"
+        }
+      },
+      "house_pick": {
+        "title": "Pick house",
+        "data": {
+          "house": "House"
+        },
+        "description": "{street} — found {count} houses: {matches}. Pick yours below."
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach Yasno.",
+      "not_found": "No street found. Use the current Ukrainian name (not an old one), or type fewer letters.",
+      "no_group": "Yasno returned no group for this address.",
+      "house_not_found": "No such house on this street. Try fewer characters, e.g. just the number."
+    },
+    "abort": {
+      "cannot_connect": "Cannot reach Yasno.",
+      "already_configured": "This address is already set up.",
+      "reconfigure_successful": "Address updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "data": {
+          "scan_hours": "Refresh every (hours)",
+          "grid_entity": "Actual grid state (binary sensor)",
+          "grid_on_means": "When that sensor is ON it means",
+          "tolerance_min": "Tolerance (minutes)",
+          "forecast": "Weekly forecast (possible outages)"
+        },
+        "description": "Optional: pick a binary sensor that shows the real grid state, to compare it with the schedule.",
+        "data_description": {
+          "forecast": "Off by default. Adds a forecast calendar, a 'next possible outage' sensor and the forecast row on the card."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "schedule": "Schedule applies",
+          "no_outages": "No outages",
+          "waiting": "Waiting for schedule",
+          "emergency": "Emergency shutdowns",
+          "unknown": "Unknown"
+        }
+      },
+      "group": {
+        "name": "Group"
+      },
+      "next_outage": {
+        "name": "Next outage"
+      },
+      "power_back": {
+        "name": "Power back"
+      },
+      "schedule_updated": {
+        "name": "Schedule updated"
+      },
+      "today": {
+        "name": "Today"
+      },
+      "tomorrow": {
+        "name": "Tomorrow"
+      },
+      "schedule_match": {
+        "name": "Schedule match",
+        "state": {
+          "ok": "Matches schedule",
+          "overrun": "Outage longer than scheduled",
+          "unplanned": "Unplanned outage",
+          "power_during_outage": "Power during planned outage",
+          "unknown": "Unknown"
+        }
+      },
+      "next_power_on": {
+        "name": "Next power on"
+      },
+      "next_probable_outage": {
+        "name": "Next possible outage"
+      }
+    },
+    "binary_sensor": {
+      "outage_now": {
+        "name": "Outage now"
+      }
+    },
+    "calendar": {
+      "calendar": {
+        "name": "Outages"
+      },
+      "probable": {
+        "name": "Forecast"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    }
+  },
+  "selector": {
+    "grid_on_means": {
+      "options": {
+        "power_lost": "Power is lost",
+        "power_present": "Power is present"
+      }
+    }
+  },
+  "issues": {
+    "address_not_found": {
+      "title": "Outage schedule: address not found",
+      "description": "Yasno no longer finds {address}. The street may have been renamed. The last known ids are still used; open the integration and choose Reconfigure to pick the address again."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# Minimal
+type: custom:outage-schedule-card
+
+# Everything
+# type: custom:outage-schedule-card
+# entity: sensor.outage_schedule_status
+# match_entity: sensor.outage_schedule_schedule_match
+# updated_entity: sensor.outage_schedule_schedule_updated
+# title: Графік відключень
+# language: uk
+# grid_options:
+#   columns: full

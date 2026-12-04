@@ -1,0 +1,44 @@
+# Example automations for the Outage Schedule integration.
+# Replace notify.mobile_app_your_phone with your own notify service.
+
+- alias: "Outage schedule: tomorrow published"
+  triggers:
+    - trigger: state
+      entity_id: sensor.outage_schedule_tomorrow
+      from: "not published yet"
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.to_state.state not in ['unknown', 'unavailable'] }}"
+  actions:
+    - action: notify.mobile_app_your_phone
+      data:
+        title: "Графік на завтра"
+        message: "{{ states('sensor.outage_schedule_tomorrow') }}"
+
+- alias: "Outage schedule: 30 minutes before an outage"
+  triggers:
+    - trigger: time
+      at:
+        entity_id: sensor.outage_schedule_next_outage
+        offset: "-00:30:00"
+  actions:
+    - action: notify.mobile_app_your_phone
+      data:
+        title: "Відключення за 30 хв"
+        message: >-
+          {{ as_timestamp(states('sensor.outage_schedule_next_outage')) | timestamp_custom('%H:%M') }}–{{
+          as_timestamp(state_attr('sensor.outage_schedule_next_outage', 'ends')) | timestamp_custom('%H:%M') }}
+
+- alias: "Outage schedule: outage longer than scheduled"
+  triggers:
+    - trigger: state
+      entity_id: sensor.outage_schedule_schedule_match
+      to: overrun
+  actions:
+    - action: notify.mobile_app_your_phone
+      data:
+        title: "Світла досі немає"
+        message: >-
+          За графіком мало з'явитися о
+          {{ as_timestamp(state_attr('sensor.outage_schedule_schedule_match', 'planned_end')) | timestamp_custom('%H:%M') }},
+          затримка {{ state_attr('sensor.outage_schedule_schedule_match', 'delay_min') }} хв
